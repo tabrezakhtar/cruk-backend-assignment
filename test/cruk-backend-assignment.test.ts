@@ -14,10 +14,20 @@ test('creates a project-named Lambda with an asset handler', () => {
   });
 });
 
-test('handler returns hello', async () => {
+test('handler thanks users with at least two donations', async () => {
   const { handler } = require('../lambda/donate.js') as {
-    handler: () => Promise<string>;
+    handler: (event: { queryStringParameters?: { userId?: string } }) => Promise<string>;
   };
 
-  await expect(handler()).resolves.toBe('hello');
+  const { incrementDonationCount } = require('../lambda/users.ts') as {
+    incrementDonationCount: (id: string) => unknown;
+  };
+  incrementDonationCount('2');
+
+  await expect(handler({ queryStringParameters: { userId: '2' } }))
+    .resolves.toBe('Thank you for your donation!');
+  await expect(handler({ queryStringParameters: { userId: '1' } }))
+    .resolves.toBe('hello');
+  await expect(handler({ queryStringParameters: { userId: '999' } }))
+    .resolves.toBe('hello');
 });
