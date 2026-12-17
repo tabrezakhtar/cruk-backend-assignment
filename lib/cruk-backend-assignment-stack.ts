@@ -1,28 +1,30 @@
-import * as cdk from 'aws-cdk-lib/core';
+import { Stack, StackProps } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
-import * as apigateway from 'aws-cdk-lib/aws-apigateway';
-import * as lambda from 'aws-cdk-lib/aws-lambda';
-import * as nodejs from 'aws-cdk-lib/aws-lambda-nodejs';
+import { LambdaIntegration, RestApi } from 'aws-cdk-lib/aws-apigateway';
+import { Runtime } from 'aws-cdk-lib/aws-lambda';
+import { NodejsFunction } from 'aws-cdk-lib/aws-lambda-nodejs';
 import * as path from 'path';
 // import * as sqs from 'aws-cdk-lib/aws-sqs';
 
-export class CrukBackendAssignmentStack extends cdk.Stack {
-  constructor(scope: Construct, id: string, props?: cdk.StackProps) {
+export class CrukBackendAssignmentStack extends Stack {
+  constructor(scope: Construct, id: string, props?: StackProps) {
     super(scope, id, props);
 
     // The code that defines your stack goes here
 
-    const donationFunction = new nodejs.NodejsFunction(this, 'CrukBackendAssignmentFunction', {
+    const donationFunction = new NodejsFunction(this, 'CrukBackendAssignmentFunction', {
       functionName: 'cruk-backend-assignment',
-      runtime: lambda.Runtime.NODEJS_22_X,
+      runtime: Runtime.NODEJS_22_X,
       entry: path.join(__dirname, '../lambda/donate.js'),
       handler: 'handler',
     });
 
-    const api = new apigateway.RestApi(this, 'DonationApi');
+    const api = new RestApi(this, 'DonationApi');
     api.root
-      .addResource('donate')
-      .addMethod('GET', new apigateway.LambdaIntegration(donationFunction));
+      .addResource('users')
+      .addResource('{id}')
+      .addResource('donations')
+      .addMethod('POST', new LambdaIntegration(donationFunction));
 
     // example resource
     // const queue = new sqs.Queue(this, 'CrukBackendAssignmentQueue', {
