@@ -12,11 +12,16 @@ test('creates a project-named Lambda with an asset handler', () => {
     Runtime: 'nodejs22.x',
     Handler: 'index.handler',
   });
+
 });
 
 test('handler thanks users with at least two donations', async () => {
   const { handler } = require('../lambda/donate.js') as {
-    handler: (event: { queryStringParameters?: { userId?: string } }) => Promise<string>;
+    handler: (event: { queryStringParameters?: { userId?: string } }) => Promise<{
+      statusCode: number;
+      headers: { 'Content-Type': string };
+      body: string;
+    }>;
   };
 
   const { incrementDonationCount } = require('../lambda/users.ts') as {
@@ -25,9 +30,9 @@ test('handler thanks users with at least two donations', async () => {
   incrementDonationCount('2');
 
   await expect(handler({ queryStringParameters: { userId: '2' } }))
-    .resolves.toBe('Thank you for your donation!');
+    .resolves.toMatchObject({ statusCode: 200, body: 'Thank you for your donation!' });
   await expect(handler({ queryStringParameters: { userId: '1' } }))
-    .resolves.toBe('hello');
+    .resolves.toMatchObject({ statusCode: 200, body: 'hello' });
   await expect(handler({ queryStringParameters: { userId: '999' } }))
-    .resolves.toBe('hello');
+    .resolves.toMatchObject({ statusCode: 200, body: 'hello' });
 });
