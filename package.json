@@ -11,6 +11,7 @@
     "@swc/core": "^1.15.0",
     "@swc/jest": "^0.2.39",
     "@types/jest": "^30",
+    "@types/aws-lambda": "^8.10.165",
     "@types/node": "^24.10.1",
     "aws-cdk": "2.1150.0",
     "esbuild": "^0.28.2",

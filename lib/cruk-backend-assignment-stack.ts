@@ -15,7 +15,7 @@ export class CrukBackendAssignmentStack extends Stack {
     const donationFunction = new NodejsFunction(this, 'CrukBackendAssignmentFunction', {
       functionName: 'cruk-backend-assignment',
       runtime: Runtime.NODEJS_22_X,
-      entry: path.join(__dirname, '../lambda/donate.js'),
+      entry: path.join(__dirname, '../lambda/donate.ts'),
       handler: 'handler',
     });
 
