@@ -5,7 +5,7 @@ const sns = new SNSClient({});
 
 export async function sendThankYou(user: User): Promise<boolean> {
     const message = `Thank you for your ${user.donationCount} donations, user ${user.id}!`;
-console.log("MOCK_SNS:", process.env.MOCK_SNS)
+
     if (process.env.MOCK_SNS === 'true') {
         console.log('[MOCK SNS] publish:', message);
         return true;
