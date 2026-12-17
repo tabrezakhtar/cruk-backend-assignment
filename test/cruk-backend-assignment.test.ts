@@ -1,17 +1,23 @@
-// import * as cdk from 'aws-cdk-lib/core';
-// import { Template } from 'aws-cdk-lib/assertions';
-// import * as CrukBackendAssignment from '../lib/cruk-backend-assignment-stack';
+import * as cdk from 'aws-cdk-lib/core';
+import { Template } from 'aws-cdk-lib/assertions';
+import { CrukBackendAssignmentStack } from '../lib/cruk-backend-assignment-stack';
 
-// example test. To run these tests, uncomment this file along with the
-// example resource in lib/cruk-backend-assignment-stack.ts
-test('SQS Queue Created', () => {
-//   const app = new cdk.App();
-//     // WHEN
-//   const stack = new CrukBackendAssignment.CrukBackendAssignmentStack(app, 'MyTestStack');
-//     // THEN
-//   const template = Template.fromStack(stack);
+test('creates a project-named Lambda with an asset handler', () => {
+  const app = new cdk.App();
+  const stack = new CrukBackendAssignmentStack(app, 'TestStack');
+  const template = Template.fromStack(stack);
 
-//   template.hasResourceProperties('AWS::SQS::Queue', {
-//     VisibilityTimeout: 300
-//   });
+  template.hasResourceProperties('AWS::Lambda::Function', {
+    FunctionName: 'cruk-backend-assignment',
+    Runtime: 'nodejs22.x',
+    Handler: 'index.handler',
+  });
+});
+
+test('handler returns hello', async () => {
+  const { handler } = require('../lambda/index.js') as {
+    handler: () => Promise<string>;
+  };
+
+  await expect(handler()).resolves.toBe('hello');
 });
