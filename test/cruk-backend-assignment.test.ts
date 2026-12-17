@@ -15,7 +15,7 @@ test('creates a project-named Lambda with an asset handler', () => {
 });
 
 test('handler returns hello', async () => {
-  const { handler } = require('../lambda/index.js') as {
+  const { handler } = require('../lambda/donate.js') as {
     handler: () => Promise<string>;
   };
 
