@@ -1,8 +1,23 @@
 *.js
 !jest.config.js
 *.d.ts
-node_modules
+*.tsbuildinfo
+node_modules/
+dist/
+coverage/
 
-# CDK asset staging directory
-.cdk.staging
-cdk.out
+# CDK and SAM output
+.cdk.staging/
+cdk.out/
+.aws-sam/
+template.yaml
+
+# Local environment and logs
+.env*
+!.env.example
+*.log
+npm-debug.log*
+
+# Operating system files
+.DS_Store
+Thumbs.db
