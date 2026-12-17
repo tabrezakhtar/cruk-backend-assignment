@@ -12,13 +12,17 @@ const json = (statusCode: number, body: unknown): APIGatewayProxyResult => ({
 export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
         const id = event.pathParameters?.id?.trim();
-        if (!id) {
-            return json(400, { message: 'User ID is required' });
+        if (!id || isNaN(Number(id))) {
+            return json(400, { error: 'INVALID_USER_ID', message: 'User id must be a number' });
+        }
+
+        if (!getUserById(id)) {
+            return json(404, { error: 'USER_NOT_FOUND', message: 'User not found' });
         }
 
         const user = incrementDonationCount(id);
         if (!user) {
-            return json(404, { message: 'User not found' });
+            return json(404, { error: 'USER_NOT_FOUND', message: 'User not found' });
         }
 
         if (user.donationCount >= THANK_YOU_THRESHOLD) {
