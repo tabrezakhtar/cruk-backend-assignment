@@ -11,31 +11,30 @@ export class CrukBackendAssignmentStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
     super(scope, id, props);
 
-    // The code that defines your stack goes here
+        const thankYouTopic = new Topic(this, 'ThankYouTopic');
 
-    const thankYouTopic = new Topic(this, 'ThankYouTopic');
+        const donateFunction = new NodejsFunction(this, 'DonateFunction', {
+            runtime: Runtime.NODEJS_22_X,
+            entry: path.join(__dirname, '../lambda/donate.ts'),
+            handler: 'handler',
+            environment: {
+                THANK_YOU_TOPIC_ARN: thankYouTopic.topicArn,
+                MOCK_SNS: 'false',
+            },
+        });
+        thankYouTopic.grantPublish(donateFunction);
 
-    const donateFunction = new NodejsFunction(this, 'DonateFunction', {
-      functionName: 'cruk-backend-assignment',
-      runtime: Runtime.NODEJS_22_X,
-      entry: path.join(__dirname, '../lambda/donate.ts'),
-      handler: 'handler',
-      environment: {
-        THANK_YOU_TOPIC_ARN: thankYouTopic.topicArn,
-      },
-    });
-    thankYouTopic.grantPublish(donateFunction);
+        const api = new RestApi(this, 'DonateApi', {
+            defaultCorsPreflightOptions: {
+                allowOrigins: ['*'],
+                allowMethods: ['POST', 'OPTIONS'],
+            },
+        });
 
-    const api = new RestApi(this, 'DonationApi');
-    api.root
-      .addResource('users')
-      .addResource('{id}')
-      .addResource('donations')
-      .addMethod('POST', new LambdaIntegration(donateFunction));
-
-    // example resource
-    // const queue = new sqs.Queue(this, 'CrukBackendAssignmentQueue', {
-    //   visibilityTimeout: cdk.Duration.seconds(300)
-    // });
+        api.root
+            .addResource('users')
+            .addResource('{id}')
+            .addResource('donations')
+            .addMethod('POST', new LambdaIntegration(donateFunction));
   }
 }
