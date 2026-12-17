@@ -1,4 +1,5 @@
 import type { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
+import { sendThankYou } from './notifications';
 import { getUserById, incrementDonationCount } from './users';
 
 const THANK_YOU_THRESHOLD = 2;
@@ -26,9 +27,9 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         }
 
         if (user.donationCount >= THANK_YOU_THRESHOLD) {
-            console.log(`Thank you message should be sent to user with id: ${user.id}`);
-            return json(200, { id: user.id, donationCount: user.donationCount, message: 'Thank you for your donation!' });
+            await sendThankYou(user);
         }
+
         return json(200, { id: user.id, donationCount: user.donationCount });
     } catch (err) {
         console.error('Unexpected error', err);

@@ -1,0 +1,27 @@
+import { PublishCommand, SNSClient } from '@aws-sdk/client-sns';
+import type { User } from './users';
+
+const sns = new SNSClient({});
+
+export async function sendThankYou(user: User): Promise<boolean> {
+    const message = `Thank you for your ${user.donationCount} donations, user ${user.id}!`;
+
+    const topicArn = process.env.THANK_YOU_TOPIC_ARN;
+    if (!topicArn) {
+        console.error('THANK_YOU_TOPIC_ARN is not set; message not sent', { userId: user.id });
+        return false;
+    }
+
+    try {
+        await sns.send(
+            new PublishCommand({
+                TopicArn: topicArn,
+                Message: message,
+            }),
+        );
+        return true;
+    } catch (err) {
+        console.error('Failed to publish message', { userId: user.id, err });
+        return false;
+    }
+}
